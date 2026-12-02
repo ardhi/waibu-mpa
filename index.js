@@ -9,6 +9,7 @@ import { minify } from 'html-minifier-terser'
 import * as prettier from 'prettier'
 import * as emoji from 'node-emoji'
 import buildPage from './lib/build-page.js'
+import standardAttributes from './lib/standard-attributes.js'
 
 // taken from: https://stackoverflow.com/questions/52928550/js-get-list-of-all-available-standard-html-tags
 const tags = 'a,abbr,address,area,article,aside,audio,b,base,bdi,bdo,blockquote,body,br,button,canvas,caption,cite,code,col,colgroup,data,datalist,dd,del,details,dfn,dialog,div,dl,dt,em,embed,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,head,header,hgroup,hr,html,i,iframe,img,input,ins,kbd,label,legend,li,link,main,map,mark,menu,meta,meter,nav,noscript,object,ol,optgroup,option,output,p,param,picture,pre,progress,q,rp,rt,ruby,s,samp,script,section,select,slot,small,source,span,strong,style,sub,summary,sup,table,tbody,td,template,textarea,tfoot,th,thead,time,title,tr,track,u,ul,var,video,wbr'
@@ -24,7 +25,7 @@ async function factory (pkgName) {
   const {
     trim, forOwn, omit, isEmpty, get, isString, filter, kebabCase, camelCase,
     map, last, without, isPlainObject, isFunction, isArray, cloneDeep,
-    trimEnd, pick, groupBy, isNumber, isBoolean, isUndefined, isSymbol,
+    pick, groupBy, isNumber, isBoolean, isUndefined, isSymbol,
     isNull, isDate
   } = this.app.lib._
   const { dayjs, outmatch, parseObject, fs, fastGlob } = this.app.lib
@@ -74,6 +75,11 @@ async function factory (pkgName) {
        * @property {TConfigProd} - Production configuration object
        */
       this.configProd = configProd
+
+      /**
+       * @property {string[]} - List of attributes to be deleted from HTML elements
+       */
+      this.customAttributes = []
     }
 
     /**
@@ -95,6 +101,23 @@ async function factory (pkgName) {
       }
       await toolsFactory.call(this)
       await widgetFactory.call(this)
+    }
+
+    /**
+     * Start the plugin
+     *
+     * @async
+     * @method
+     */
+    start = async () => {
+      const { eachPlugins } = this.app.bajo
+      const { without, uniq } = this.app.lib._
+      const me = this
+      await eachPlugins(async function ({ file }) {
+        const items = (await readConfig(file))
+        me.customAttributes.push(...items)
+      }, { glob: 'custom-attributes.*', prefix: this.ns })
+      me.customAttributes = uniq(without(this.customAttributes, ...standardAttributes))
     }
 
     /**
@@ -1146,7 +1169,7 @@ async function factory (pkgName) {
         const ext = path.extname(f)
         const urls = f.slice(0, f.length - ext.length)
           .replace(`${dir}/extend/${pathPrefix}`, '') // get rid of the base path
-          .replace(`@@`, '*') // used to denote wildcard routes
+          .replace('@@', '*') // used to denote wildcard routes
           .replaceAll('@', ':') // used to denote dynamic route parameters
           .split('/')
         if (last(urls) === 'index') urls.pop()
@@ -1283,7 +1306,7 @@ async function factory (pkgName) {
         for (const k in subRoutes) {
           const items = subRoutes[k]
           for (const item of items) {
-            let appPrefix = getPluginPrefix(k)
+            const appPrefix = getPluginPrefix(k)
             await runHook(`${me.ns}.${k}:beforeBuildSubRoutes`, appPrefix)
             const scope = this.app[item.sns]
             const pathPrefix = `waibuMpa/extend/${item.ns}/route/`

@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-02
+
+- [2.35.0] Add `customAttributes` support
+- [2.35.0] Add `start()` method
+- [2.35.0] Add `helper.cleanAttributes()`
+- [2.35.0] Update `component.js` & `build-page.js` to support `cleanAttributes()`
+- [2.35.0] Add `images` iconset definition
+
 ## 2026-11-28
 
 - [2.34.0] Add support for new icon `intersect`
