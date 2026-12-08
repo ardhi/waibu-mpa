@@ -884,9 +884,13 @@ async function factory (pkgName) {
       }
       const deleted = []
       menu.forEach((item, index) => {
-        if (!item.href) {
-          const next = menu[index + 1]
-          if (!next || next.title === '-') deleted.push(index)
+        if (item.component) {
+
+        } else {
+          if (!item.href) {
+            const next = menu[index + 1]
+            if (!next || next.title === '-') deleted.push(index)
+          }
         }
       })
       pullAt(menu, deleted)

@@ -2,6 +2,7 @@
 
 ## 2026-12-08
 
+- [2.36.1] Bug fix in `normalizeMenuItems()`
 - [2.36.0] Big upgrade on many aspects of the plugin
 
 ## 2026-12-02
