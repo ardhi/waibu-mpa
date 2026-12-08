@@ -45,6 +45,9 @@
   "noLivestreamAvailable": "No live stream available, sorry!",
   "noMediaAvailable": "No media available, sorry!",
   "currentStatus": "Current Status",
+  "from%s": "From: %s",
+  "to%s": "To: %s",
+  "status%s": "Status: %s",
   "field": {
     "session": "Session",
     "expires": "Expires"

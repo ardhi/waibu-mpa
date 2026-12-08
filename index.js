@@ -1367,6 +1367,29 @@ async function factory (pkgName) {
       this._trashOldSession()
       startInterval(this._trashOldSession, this.config.session.trashOldDur, 'trashOldSession')
     }
+
+    _renderReq = async (req, reply, body, wrapped) => {
+      const { merge, get } = this.app.lib._
+      req.referer = req.headers['x-referer']
+      const pageId = req.headers['x-req-id']
+      const { ext = '.html' } = req.body
+      let params = req.query
+      reply.header('Content-Type', `text/html; charset=${this.config.page.charset}`)
+      reply.header('Content-Language', req.lang)
+      if (pageId) {
+        try {
+          const locals = await this.app.cache.load(`${this.ns}.req:/${pageId}-locals.json`, this.config.reqTtlDur)
+          params = merge({}, locals ?? {}, params)
+        } catch (err) {}
+      }
+      const theme = get(req, 'headers.x-theme', get(params, '_meta.theme.name'))
+      const iconset = get(req, 'headers.x-iconset', get(params, '_meta.iconset.name'))
+      const opts = { pageId, req, reply, partial: true, ext, theme, iconset }
+      body = wrapped = '<w>' + (body ?? req.body) + '</w>'
+      let result = await this.renderString(body ?? req.body, params, opts)
+      if (wrapped) result = result.slice(3, result.length - 4)
+      return result
+    }
   }
 
   return WaibuMpa

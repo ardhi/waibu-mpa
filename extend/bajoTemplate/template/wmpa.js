@@ -99,9 +99,9 @@ class Wmpa {
     return result
   }
 
-  fetchRender = async (body, qs = {}) => {
+  fetchRender = async (body, qs = {}, endpoint) => {
     if (_.isArray(body)) body = body.join('\n')
-    let url = this.renderUrl + '?'
+    let url = (endpoint ?? this.renderUrl) + '?'
     _.forOwn(qs, (v, k) => {
       url += '&' + k + '=' + v
     })

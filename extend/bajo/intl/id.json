@@ -46,6 +46,9 @@
   "noLivestreamAvailable": "Maaf, tidak ada siaran langsung yang tersedia",
   "noMediaAvailable": "Maaf, tidak ada media yang tersedia",
   "currentStatus": "Status Saat Ini",
+  "from%s": "Dari: %s",
+  "to%s": "Ke: %s",
+  "status%s": "Status: %s",
   "field": {
     "session": "Sesi",
     "expires": "Kadaluarsa"
