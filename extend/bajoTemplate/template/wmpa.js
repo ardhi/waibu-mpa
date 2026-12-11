@@ -497,6 +497,7 @@ class Wmpa {
   }
 
   toBase64 = (str) => {
+    if (_.isPlainObject(str) || _.isArray(str)) str = JSON.stringify(str)
     return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
       function toSolidBytes(match, p1) {
         return String.fromCharCode('0x' + p1)
@@ -504,9 +505,14 @@ class Wmpa {
   }
 
   fromBase64 = (str) => {
-    return decodeURIComponent(atob(str).split('').map(function(c) {
+    const decoded = decodeURIComponent(atob(str).split('').map(function(c) {
       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
     }).join(''))
+    try {
+      return JSON.parse(decoded)
+    } catch (e) {
+      return decoded
+    }
   }
 
   getTableDataset = (selector, ignoreHeader = true) => {

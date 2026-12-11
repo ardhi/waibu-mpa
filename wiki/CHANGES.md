@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-09
+
+- [2.36.2] Bug fix in `wmpa.js`
+
 ## 2026-12-08
 
 - [2.36.1] Bug fix in `normalizeMenuItems()`
