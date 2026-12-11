@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-12
+
+- [2.37.0] Add some new icons
+
 ## 2026-12-09
 
 - [2.36.2] Bug fix in `wmpa.js`
