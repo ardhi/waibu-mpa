@@ -885,7 +885,7 @@ async function factory (pkgName) {
       const deleted = []
       menu.forEach((item, index) => {
         if (item.component) {
-
+          // If the item has a component, we assume it's valid and keep it in the menu.
         } else {
           if (!item.href) {
             const next = menu[index + 1]
@@ -1333,14 +1333,18 @@ async function factory (pkgName) {
      * @async
      */
     _trashOldSession = async () => {
-      if (!this.app.dobo) return
-      const model = this.app.dobo.getModel('WmpaSession')
-      const recs = await model.findAllRecord({ sort: { createdAt: 1 } }, { noHook: true, noModelHook: true })
-      for (const rec of recs) {
-        let expires = get(rec, 'session.cookie.expires')
-        if (!expires) expires = dayjs(rec.createdAt).add(this.config.session.cookie.maxAge, 'ms').toISOString()
-        const diff = dayjs(expires).diff(dayjs())
-        if (diff < 0) await model.removeRecord(rec.id, { noReturn: true })
+      try {
+        if (!this.app.dobo) return
+        const model = this.app.dobo.getModel('WmpaSession')
+        const recs = await model.findAllRecord({ sort: { createdAt: 1 } }, { noHook: true, noModelHook: true })
+        for (const rec of recs) {
+          let expires = get(rec, 'session.cookie.expires')
+          if (!expires) expires = dayjs(rec.createdAt).add(this.config.session.cookie.maxAge, 'ms').toISOString()
+          const diff = dayjs(expires).diff(dayjs())
+          if (diff < 0) await model.removeRecord(rec.id, { noReturn: true })
+        }
+      } catch (err) {
+        console.error('Error trashing old sessions:', err)
       }
     }
 
