@@ -91,10 +91,10 @@ async function factory (pkgName) {
     init = async () => {
       this.config.waibu.prefix = trim(this.config.waibu.prefix, '/')
       const assetMap = {
-        faviconPng: '/favicon.png',
+        faviconPng: '/images/favicon.png',
         robotsTxt: '/robots.txt',
-        appCss: '/asset/css/app.css',
-        appJs: '/asset/js/app.js'
+        appCss: '/css/app.css',
+        appJs: '/js/app.js'
       }
       for (const item of Object.keys(assetMap)) {
         if (this.config.asset[item] === true) this.config.asset[item] = assetMap[item]
@@ -1067,15 +1067,15 @@ async function factory (pkgName) {
         file = `${dir}/attachment/SumbaSite/${get(req, 'site.id')}/file/${asset}`
       }
       // 2. main asset
-      if (!fs.existsSync(file)) file = this.app.getPluginFile(`main:/asset/${asset}`)
+      if (!fs.existsSync(file)) file = this.app.getPluginFile(`main:/extend/waibuStatic/asset/${asset}`)
       // 3. theme directory
       const theme = this.themes.find(item => item.name === get(req, 'theme'))
       if (!fs.existsSync(file) && theme) {
-        file = `${theme.plugin.dir.pkg}/asset/${theme.name}/${asset}`
-        if (!fs.existsSync(file)) file = `${theme.plugin.dir.pkg}/asset/_common/${asset}`
+        file = `${theme.plugin.dir.pkg}/extend/waibuStatic/asset/theme/${theme.name}/${asset}`
+        if (!fs.existsSync(file)) file = `${theme.plugin.dir.pkg}/extend/waibuStatic/asset/theme/_common/${asset}`
       }
       // 4. Default
-      if (!fs.existsSync(file)) file = this.app.getPluginFile(`waibuMpa:/asset/${asset}`)
+      if (!fs.existsSync(file)) file = this.app.getPluginFile(`waibuMpa:/extend/waibuStatic/asset/${asset}`)
       return file
     }
 
@@ -1112,6 +1112,7 @@ async function factory (pkgName) {
      * @returns {Promise<void>}
      */
     _handleAssetFile = async (asset) => {
+      const { camelCase } = this.app.lib._
       if (!this.config.asset.dirRoute) {
         this.log.warn('assetDirRouteDisabled')
         return
@@ -1119,7 +1120,8 @@ async function factory (pkgName) {
       const { download } = await importModule('waibu:/lib/helper.js', { asDefaultImport: false })
       const me = this
       this.webAppCtx.get(`/${asset}`, async function (req, reply) {
-        const file = me._findAssetFile(asset, req)
+        const assetFile = me.config.asset[camelCase(asset)]
+        const file = me._findAssetFile(assetFile, req)
         reply.header('cache-control', `max-age=${me.config.asset.maxAgeDur / 1000}`)
         return await download.call(me, file, req, reply)
       })
@@ -1373,7 +1375,7 @@ async function factory (pkgName) {
       await runHook(`${this.ns}:afterSessionSetup`, this.webAppCtx)
 
       this._trashOldSession()
-      startInterval(this._trashOldSession, this.config.session.trashOldDur, 'trashOldSession')
+      startInterval(this._trashOldSession, this.config.session.trashOldDur, { lockFile: 'trashOldSession', scope: this })
     }
 
     _renderReq = async (req, reply, body, wrapped) => {

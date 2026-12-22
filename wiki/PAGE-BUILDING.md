@@ -1,0 +1,15 @@
+Note on page building:
+- a route call reply.view(<template>, <params>)
+- waibuMpa.renderView() is called
+- locals are built by calling buildLocals()
+- try to render the view with locals through waibuMpa.render()
+  - determine view engine to use based on template extension
+  - call ve.render()
+    - call bajoTemplate.render() to render template
+    - returned text will get post processed through supplied options. In this case is waibuMpa._applyFormat()
+    - waibuMpa._applyFormat() call buildPage() helper to do the heavy lifting
+      -
+    - before waibuMpa._applyFormat() returns, it:
+      - prettify the rendered text if requested
+      - or minify the rendered text if requested
+- final text will be sent as the response

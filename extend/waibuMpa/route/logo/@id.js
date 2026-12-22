@@ -3,38 +3,39 @@ async function resolveFile (req) {
   const { fastGlob } = this.app.lib
   const id = camelCase(req.params.id)
   const type = isEmpty(req.query.type) ? '' : `-${req.query.type}`
+  const sorter = (a, b) => b.length - a.length
   let files = []
   // plugins logo
-  if (id !== 'main') {
+  if (id !== 'default') {
     const plugin = this.app.getPlugin(id)
-    files = await fastGlob(`${plugin.dir.pkg}/asset/logo${type}.*`)
-    if (files.length > 0) return files[0]
+    files = await fastGlob(`${plugin.dir.pkg}/extend/waibuStatic/asset/images/{logo,logo${type}}.*`)
+    if (files.sort(sorter).length > 0) return files[0]
     throw this.error('_notFound', { noContent: true })
   }
 
   // 1. site attachment
   if (this.app.dobo) {
     const dir = this.app.getPluginDataDir('dobo')
-    files = await fastGlob(`${dir}/attachment/SumbaSite/${req.site.id}/file/logo${type}.*`)
+    files = await fastGlob(`${dir}/attachment/SumbaSite/${req.site.id}/file/{logo,logo${type}}.*`)
   }
   // 2. main
-  if (files.length === 0) {
-    files = await fastGlob(`${this.app.main.dir.pkg}/asset/logo${type}.*`)
+  if (files.sort(sorter).length === 0) {
+    files = await fastGlob(`${this.app.main.dir.pkg}/main/extend/waibuStatic/asset/images/{logo,logo${type}}.*`)
   }
   // 3. theme
-  if (files.length === 0) {
+  if (files.sort(sorter).length === 0) {
     const theme = this.app.waibuMpa.themes.find(item => item.name === req.theme)
     if (theme) {
-      files = await fastGlob(`${theme.plugin.dir.pkg}/asset/${theme.name}/logo${type}.*`)
-      if (files.length === 0) files = await fastGlob(`${theme.plugin.dir.pkg}/asset/_common/logo${type}.*`)
+      files = await fastGlob(`${theme.plugin.dir.pkg}/extend/waibuStatic/asset/theme/${theme.name}/images/{logo,logo${type}}.*`)
+      if (files.length === 0) files = await fastGlob(`${theme.plugin.dir.pkg}/extend/waibuStatic/asset/theme/_common/images/{logo,logo${type}}.*`)
     }
   }
   // 4. default
-  if (files.length === 0) {
-    const dir = this.app.waibu.dir.pkg
-    files = await fastGlob(`${dir}/asset/logo${type}.*`)
+  if (files.sort(sorter).length === 0) {
+    const pattern = this.app.getPluginFile(`waibu:/extend/waibuStatic/asset/images/{logo,logo${type}}.*`)
+    files = await fastGlob(pattern)
   }
-  if (files.length > 0) return files[0]
+  if (files.sort(sorter).length > 0) return files[0]
   throw this.error('_notFound', { noContent: true })
 }
 
