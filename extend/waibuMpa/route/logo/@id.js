@@ -20,7 +20,7 @@ async function resolveFile (req) {
   }
   // 2. main
   if (files.sort(sorter).length === 0) {
-    files = await fastGlob(`${this.app.main.dir.pkg}/main/extend/waibuStatic/asset/images/{logo,logo${type}}.*`)
+    files = await fastGlob(`${this.app.main.dir.pkg}/extend/waibuStatic/asset/images/{logo,logo${type}}.*`)
   }
   // 3. theme
   if (files.sort(sorter).length === 0) {
