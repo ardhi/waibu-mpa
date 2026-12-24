@@ -385,9 +385,9 @@ class Wmpa {
     if (type === 'auto') {
       if (value instanceof Date) type = 'datetime'
     }
-    if (['float', 'double'].includes(type) && wmapsUtil) {
-      if (options.latitude) return wmapsUtil.decToDms(value)
-      if (options.longitude) return wmapsUtil.decToDms(value, { isLng: true })
+    if (['float', 'double'].includes(type) && window.wmapsUtil) {
+      if (options.latitude) return window.wmapsUtil.decToDms(value)
+      if (options.longitude) return window.wmapsUtil.decToDms(value, { isLng: true })
     }
     if (['integer', 'smallint', 'float', 'double'].includes(type)) {
       value = ['integer', 'smallint'].includes(type) ? parseInt(Math.round(value)) : parseFloat(value)
