@@ -1,6 +1,6 @@
 {
   "name": "waibu-mpa",
-  "version": "2.38.4",
+  "version": "2.38.5",
   "description": "MPA support for Waibu Framework",
   "main": "index.js",
   "scripts": {

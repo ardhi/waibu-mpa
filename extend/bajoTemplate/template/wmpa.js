@@ -208,8 +208,8 @@ class Wmpa {
 
   createComponent = async (body, opts = {}) => {
     if (_.isArray(body)) body = body.join('\n')
-    const { wrapper, returnText, ...options } = opts
-    const html = await this.fetchRender(body, options)
+    const { serverRender = true, wrapper, returnText, ...options } = opts
+    const html = serverRender ? (await this.fetchRender(body, options)) : body
     return this.createComponentFromHtml(html, { wrapper, returnText })
   }
 
