@@ -64,7 +64,8 @@ class Wmpa {
     document.addEventListener('alpine:initializing', () => {
       Alpine.store('wmpa', {
         loading: false,
-        reqAborted: null
+        reqAborted: null,
+        loaderText: null
       })
     })
     if (_.isEmpty(this.accessTokenUrl)) return
